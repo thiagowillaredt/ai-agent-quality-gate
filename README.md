@@ -1,5 +1,7 @@
 # AI Agent Quality Gate
 
+[![CI](https://github.com/thiagowillaredt/ai-agent-quality-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/thiagowillaredt/ai-agent-quality-gate/actions/workflows/ci.yml)
+
 A quality-assurance project for an **autonomous AI agent** that analyses store orders and issues refunds.
 Everything is simulated: no real money or payment provider is involved.
 
