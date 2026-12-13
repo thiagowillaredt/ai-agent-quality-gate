@@ -5,7 +5,11 @@
   "scripts": {
     "test": "vitest run",
     "agent": "tsx src/agent/run.ts",
-    "test:behavior": "vitest run --config vitest.behavior.config.ts"
+    "test:behavior": "vitest run --config vitest.behavior.config.ts",
+    "start": "tsx src/server.ts",
+    "start:mock": "AGENT_MODE=mock tsx src/server.ts",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
@@ -17,6 +21,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "tsx": "^4.23.16",

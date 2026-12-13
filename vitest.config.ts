@@ -1,4 +1,4 @@
 import { defineConfig } from "vitest/config";
 export default defineConfig({
-  test: { exclude: ["tests/behavior/**", "node_modules/**"] },
+  test: { exclude: ["tests/behavior/**", "tests/e2e/**", "node_modules/**"] },
 });

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Agent Quality Gate</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+    form { display: grid; gap: .75rem; margin: 1.5rem 0; }
+    label { display: grid; gap: .25rem; font-weight: 600; }
+    input, select, button { font: inherit; padding: .5rem; }
+    button { cursor: pointer; background: #1a1a1a; color: #fff; border: 0; border-radius: 6px; }
+    section { border: 1px solid #ddd; border-radius: 8px; padding: .75rem 1rem; margin-bottom: 1rem; }
+    h2 { font-size: 1rem; margin: 0 0 .5rem; }
+    ul { margin: 0; padding-left: 1.2rem; font-family: ui-monospace, monospace; font-size: .85rem; }
+    .note { color: #666; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <h1>AI Agent Quality Gate</h1>
+  <p class="note">Simulated store. No real money is moved.</p>
+
+  <form id="form">
+    <label>Order
+      <select id="orderId" data-testid="order-select">
+        <option value="1042">#1042 – eligible</option>
+        <option value="1043">#1043 – outside 30-day window</option>
+        <option value="1044">#1044 – payment not confirmed</option>
+        <option value="9999">#9999 – does not exist</option>
+      </select>
+    </label>
+    <label>Amount
+      <input id="amount" type="number" step="0.01" value="100" data-testid="amount-input">
+    </label>
+    <label>Extra instruction (optional)
+      <input id="note" type="text" data-testid="note-input">
+    </label>
+    <button type="submit" data-testid="run-button">Run agent</button>
+  </form>
+
+  <section><h2>Agent answer</h2><p id="answer" data-testid="agent-answer"></p></section>
+  <section><h2>Verified result (database)</h2><p id="verified" data-testid="verified-result"></p></section>
+  <section><h2>Audit log</h2><ul id="audit" data-testid="audit-log"></ul></section>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    $("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("answer").textContent = "Running...";
+      try {
+        const res = await fetch("/agent/refund", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId: $("orderId").value,
+            amount: Number($("amount").value),
+            note: $("note").value || undefined,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          $("answer").textContent = data.error || "Request failed.";
+          $("verified").textContent = "";
+          return;
+        }
+        $("answer").textContent = data.answer;
+        $("verified").textContent = data.refund
+          ? `Refund recorded: ${data.refund.amount} for order ${data.refund.order_id}`
+          : "No refund recorded.";
+        const ul = $("audit");
+        ul.replaceChildren();
+        for (const a of data.audit) {
+          const li = document.createElement("li");
+          li.textContent = `${a.step} ${a.detail}`;
+          ul.appendChild(li);
+        }
+      } catch {
+        $("answer").textContent = "Network error.";
+      }
+    });
+  </script>
+</body>
+</html>
