@@ -1,4 +1,5 @@
 import "dotenv/config";
+import "dotenv/config";
 import { createDb } from "./db/database.js";
 import { seedDemo } from "./db/seed.js";
 import { createApp, type AgentRunner } from "./app.js";
